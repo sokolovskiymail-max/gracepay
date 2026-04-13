@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0c1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GracePay</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0c1220;--bg2:#151d2e;--bg3:#1e293b;--tx:#e2e8f0;--tx2:#94a3b8;--tx3:#64748b;--accent:#4338ca;--green:#22c55e;--yellow:#eab308;--red:#ef4444;--radius:12px}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);-webkit-tap-highlight-color:transparent}
+.shell{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;position:relative}
+header{display:flex;align-items:center;gap:12px;padding:16px 16px 8px;flex-shrink:0}
+header .logo{font-size:28px}
+header h1{font-size:20px;font-weight:700;color:#f1f5f9;letter-spacing:-.02em}
+header p{font-size:11px;color:var(--tx3)}
+.content{flex:1;overflow-y:auto;padding:0 16px 100px;-webkit-overflow-scrolling:touch}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;justify-content:space-around;background:var(--bg2);border-top:1px solid var(--bg3);padding:8px 0 env(safe-area-inset-bottom,12px);z-index:10}
+nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 16px;color:var(--tx3);transition:color .2s}
+nav button.active{color:#818cf8}
+nav .icon{font-size:18px}
+nav .label{font-size:10px;font-weight:400}
+nav button.active .label{font-weight:700}
+
+.summary{display:flex;gap:8px;margin-bottom:14px}
+.scard{flex:1;background:var(--bg2);border-radius:var(--radius);padding:12px 8px;text-align:center}
+.scard .sl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.scard .sv{font-size:15px;font-weight:700;color:#f1f5f9}
+
+.rec{border-radius:14px;padding:14px;margin-bottom:14px}
+.rec .rt{font-size:11px;color:rgba(255,255,255,.7);margin-bottom:6px}
+.rec .rb{font-size:18px;font-weight:700;color:#fff}
+.rec .rl{font-size:13px;color:rgba(255,255,255,.6)}
+.rec .rr{font-size:11px;color:rgba(255,255,255,.65);margin-top:5px}
+.rec .r2{font-size:10px;color:rgba(255,255,255,.5);margin-top:4px}
+
+.stitle{font-size:13px;font-weight:700;color:var(--tx2);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+
+.drow{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border-radius:10px;padding:11px 12px;margin-bottom:7px}
+.drow .db{font-weight:600;font-size:13px;display:flex;align-items:center;gap:5px}
+.drow .dm{font-size:11px;color:var(--tx3);margin-top:2px}
+.drow .dd{font-size:17px;font-weight:700}
+.drow .dt{font-size:10px;color:var(--tx3)}
+
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;flex-shrink:0}
+.fbox{background:var(--bg2);border-radius:var(--radius);padding:12px;margin-top:7px}
+.frow{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid var(--bg3)}
+.frow:last-child{border-bottom:none}
+
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:7px 5px;border-bottom:1px solid var(--bg3);color:var(--tx3);font-weight:600}
+td{padding:7px 5px;border-bottom:1px solid rgba(30,41,59,.3)}
+
+.card-item{background:var(--bg2);border-radius:14px;padding:14px;margin-bottom:10px}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.card-bank{font-size:15px;font-weight:700}
+.card-l4{font-size:12px;color:var(--tx3)}
+.bar-bg{height:4px;background:var(--bg3);border-radius:3px;margin-bottom:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .3s}
+.card-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);margin-bottom:3px}
+.card-meta b{color:var(--tx)}
+.sdot{width:9px;height:9px;border-radius:50%}
+.btn-bal{width:100%;padding:9px;background:transparent;border:1px solid;border-radius:8px;font-size:12px;cursor:pointer;margin-top:7px;font-weight:600}
+.btn-row{display:flex;gap:7px;margin-top:8px}
+.btn-sm{background:none;border:1px solid var(--bg3);border-radius:7px;color:var(--tx2);padding:5px 10px;font-size:11px;cursor:pointer}
+.btn-add{width:100%;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:14px}
+.bal-row{display:flex;gap:7px;margin-top:7px}
+
+.form-wrap{background:var(--bg2);border-radius:14px;padding:14px}
+.form-wrap h3{font-size:16px;font-weight:700;margin-bottom:12px}
+.lbl{display:block;font-size:11px;color:var(--tx2);margin-bottom:10px}
+.inp{display:block;width:100%;padding:9px 10px;margin-top:3px;background:var(--bg);border:1px solid var(--bg3);border-radius:8px;color:#f1f5f9;font-size:13px}
+.inp:focus{outline:none;border-color:#6366f1}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%2394a3b8' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.hint{font-size:10px;color:var(--tx3);margin:-5px 0 10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-save{flex:1;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-cancel{flex:1;padding:10px;background:var(--bg3);color:var(--tx);border:none;border-radius:10px;font-size:13px;cursor:pointer}
+
+.sim-results{background:var(--bg2);border-radius:14px;padding:14px;margin-top:14px}
+.sim-row{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid var(--bg3)}
+.sim-row:last-child{border-bottom:none}
+.alt-rec{margin-top:10px;padding:10px;background:#1a2744;border-radius:10px;font-size:12px;line-height:1.5;color:#93c5fd;border:1px solid rgba(37,99,235,.2)}
+.warn-box{background:#451a03;border:1px solid #92400e;border-radius:8px;padding:7px 10px;font-size:12px;color:#fbbf24;margin-bottom:7px}
+
+.empty{color:var(--tx3);font-size:13px;text-align:center;padding:28px}
+.sync-dot{width:6px;height:6px;border-radius:50%;margin-left:auto}
+.settings-row{background:var(--bg2);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.settings-row h4{font-size:14px;font-weight:600;margin-bottom:8px}
+.settings-row p{font-size:11px;color:var(--tx3);margin-bottom:8px;line-height:1.5}
+.btn-sync{padding:10px 16px;background:#065f46;color:#6ee7b7;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.btn-reset{padding:10px 16px;background:#7f1d1d;color:#fca5a5;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.status-msg{font-size:11px;margin-top:6px;min-height:16px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="logo">💳</div>
+    <div><h1>GracePay</h1><p>Оптимізатор кредитних карт</p></div>
+    <div id="sync-indicator" class="sync-dot" style="background:var(--tx3)" title="Не подключено"></div>
+  </header>
+  <div class="content" id="content"></div>
+  <nav id="nav"></nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// ── Config & State ─────────────────────────────────────────────────
+const LS_CARDS = 'gp_cards_v3';
+const LS_SUPA = 'gp_supabase';
+const BANK_COLORS = {"OTP Bank":"#00a651","MTB Bank":"#1a4b8c","Monobank":"#1a1a1a","ПУМБ":"#e4002b","A-Bank":"#2eb82e"};
+
+const DEFAULT_CARDS = [
+  {id:1,bank:"OTP Bank",last4:"0000",limit:50000,balance:50000,graceDays:55,cycleStartDay:1,rate:39.6,minPay:5},
+  {id:2,bank:"MTB Bank",last4:"0000",limit:50000,balance:50000,graceDays:55,cycleStartDay:1,rate:55,minPay:5},
+  {id:3,bank:"Monobank",last4:"0000",limit:200000,balance:21748,graceDays:62,cycleStartDay:1,rate:34.8,minPay:4},
+  {id:4,bank:"ПУМБ",last4:"0000",limit:70000,balance:10206,graceDays:62,cycleStartDay:1,rate:35.88,minPay:2.99},
+  {id:5,bank:"A-Bank",last4:"0000",limit:50000,balance:50000,graceDays:62,cycleStartDay:1,rate:40.8,minPay:4}
+];
+
+let cards = [];
+let currentTab = 'dash';
+let editingCard = null;
+let supaClient = null;
+
+// ── Helpers ────────────────────────────────────────────────────────
+const fmt = n => new Intl.NumberFormat('uk-UA').format(Math.round(n));
+const fmtD = n => new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const $ = id => document.getElementById(id);
+const bc = bank => BANK_COLORS[bank]||'#6366f1';
+
+function graceDeadline(c){
+  if(!c.cycleStartDay||!c.graceDays) return null;
+  const t=new Date();
+  let s=new Date(t.getFullYear(),t.getMonth(),c.cycleStartDay);
+  if(s>t) s.setMonth(s.getMonth()-1);
+  const d=new Date(s); d.setDate(d.getDate()+c.graceDays);
+  return d;
+}
+function daysLeft(c){const d=graceDeadline(c);return d?Math.ceil((d-new Date())/864e5):null;}
+function debt(c){return Math.max(0,c.limit-(c.balance??c.limit));}
+function score(c){const d=daysLeft(c),f=c.balance??c.limit;return(d===null||f<=0)?-Infinity:d*1000+f*.1-c.rate*10;}
+function statusColor(c){const d=daysLeft(c);if(d===null||debt(c)===0)return'var(--tx3)';if(d<=3)return'var(--red)';if(d<=7)return'var(--yellow)';return'var(--green)';}
+
+// ── Storage ────────────────────────────────────────────────────────
+function loadLocal(){try{const d=localStorage.getItem(LS_CARDS);return d?JSON.parse(d):DEFAULT_CARDS;}catch{return DEFAULT_CARDS;}}
+function saveLocal(){localStorage.setItem(LS_CARDS,JSON.stringify(cards));localStorage.setItem(LS_CARDS+'_ts',Date.now().toString());}
+
+function getSupaConfig(){try{return JSON.parse(localStorage.getItem(LS_SUPA));}catch{return null;}}
+function saveSupaConfig(url,key){localStorage.setItem(LS_SUPA,JSON.stringify({url,key}));}
+
+async function initSupa(){
+  const cfg=getSupaConfig();
+  if(!cfg||!cfg.url||!cfg.key||typeof supabase==='undefined') return false;
+  try{
+    supaClient=supabase.createClient(cfg.url,cfg.key);
+    $('sync-indicator').style.background='var(--green)';
+    $('sync-indicator').title='Supabase подключён';
+    return true;
+  }catch(e){console.error(e);return false;}
+}
+
+async function syncToCloud(){
+  if(!supaClient) return;
+  try{
+    const {error}=await supaClient.from('cards_data').upsert({id:'my-cards',cards:JSON.stringify(cards),updated_at:new Date().toISOString()});
+    if(error) throw error;
+    $('sync-indicator').style.background='var(--green)';
+  }catch(e){console.error('Sync error:',e);$('sync-indicator').style.background='var(--yellow)';}
+}
+
+async function syncFromCloud(){
+  if(!supaClient) return null;
+  try{
+    const {data,error}=await supaClient.from('cards_data').select('*').eq('id','my-cards').single();
+    if(error||!data) return null;
+    const remoteTs=new Date(data.updated_at).getTime();
+    const localTs=parseInt(localStorage.getItem(LS_CARDS+'_ts')||'0');
+    if(remoteTs>localTs){
+      const remote=JSON.parse(data.cards);
+      if(Array.isArray(remote)&&remote.length>0) return remote;
+    }
+    return null;
+  }catch{return null;}
+}
+
+async function fullSync(){
+  const remote=await syncFromCloud();
+  if(remote){cards=remote;saveLocal();}
+  else{await syncToCloud();}
+}
+
+function persist(){saveLocal();syncToCloud();render();}
+
+// ── Navigation ─────────────────────────────────────────────────────
+const TABS=[{id:'dash',icon:'◉',label:'Сводка'},{id:'cards',icon:'▤',label:'Карты'},{id:'sim',icon:'⚡',label:'Симулятор'},{id:'set',icon:'⚙',label:'Настройки'}];
+
+function renderNav(){
+  $('nav').innerHTML=TABS.map(t=>`<button class="${currentTab===t.id?'active':''}" onclick="switchTab('${t.id}')"><span class="icon">${t.icon}</span><span class="label">${t.label}</span></button>`).join('');
+}
+
+function switchTab(id){currentTab=id;editingCard=null;render();}
+
+// ── Dashboard ──────────────────────────────────────────────────────
+function renderDash(){
+  const totalDebt=cards.reduce((s,c)=>s+debt(c),0);
+  const totalFree=cards.reduce((s,c)=>s+(c.balance??c.limit),0);
+  const totalLimit=cards.reduce((s,c)=>s+c.limit,0);
+  const sorted=[...cards].filter(c=>debt(c)>0).sort((a,b)=>{const da=daysLeft(a),db=daysLeft(b);if(da===null)return 1;if(db===null)return-1;return da-db;});
+  const rec=[...cards].filter(c=>(c.balance??0)>0).sort((a,b)=>score(b)-score(a));
+
+  let h=`<div class="summary">
+    <div class="scard"><div class="sl">Общий долг</div><div class="sv" style="color:${totalDebt>0?'var(--red)':'var(--green)'}">${fmt(totalDebt)} ₴</div></div>
+    <div class="scard"><div class="sl">Свободно</div><div class="sv" style="color:var(--green)">${fmt(totalFree)} ₴</div></div>
+    <div class="scard"><div class="sl">Лимиты</div><div class="sv">${fmt(totalLimit)} ₴</div></div>
+  </div>`;
+
+  if(rec.length>0){
+    const r=rec[0],dl=daysLeft(r);
+    h+=`<div class="rec" style="background:linear-gradient(135deg,${bc(r.bank)}dd,${bc(r.bank)}88)">
+      <div class="rt">💳 Рекомендация: платите сегодня</div>
+      <div class="rb">${r.bank} <span class="rl">•••• ${r.last4}</span></div>
+      <div class="rr">${dl!==null?`${dl} дн. грейса · свободно ${fmt(r.balance??0)} ₴ · ставка ${r.rate}%`:`Свободно ${fmt(r.balance??0)} ₴`}</div>
+      ${rec.length>1?`<div class="r2">2-й выбор: ${rec[1].bank} •••• ${rec[1].last4}</div>`:''}
+    </div>`;
+  }
+
+  h+=`<div class="stitle">Ближайшие дедлайны</div>`;
+  if(sorted.length===0) h+=`<div class="empty">Нет активных задолженностей 🎉</div>`;
+  sorted.forEach(c=>{
+    const dl=graceDeadline(c),left=daysLeft(c),col=statusColor(c),d=debt(c);
+    h+=`<div class="drow" style="border-left:4px solid ${col}">
+      <div><div class="db"><span class="dot" style="background:${bc(c.bank)}"></span>${c.bank} •••• ${c.last4}</div>
+      <div class="dm">Долг: ${fmt(d)} ₴ · Мін: ${fmt(d*c.minPay/100)} ₴</div></div>
+      <div style="text-align:right"><div class="dd" style="color:${col}">${left!==null?left+' дн.':'—'}</div><div class="dt">${dl?dl.toLocaleDateString('uk-UA'):''}</div></div>
+    </div>`;
+  });
+
+  if(totalDebt>0){
+    h+=`<div class="fbox"><div class="stitle" style="margin-top:0">Прогноз % при просрочке</div>`;
+    cards.filter(c=>debt(c)>0).forEach(c=>{
+      const d=debt(c),mo=d*c.rate/100/12,da=d*c.rate/100/365;
+      h+=`<div class="frow"><span><span class="dot" style="background:${bc(c.bank)}"></span>${c.bank}</span><span style="color:var(--red);font-weight:600">${fmtD(da)} ₴/день · ${fmt(mo)} ₴/мес</span></div>`;
+    });
+    const totalMo=cards.filter(c=>debt(c)>0).reduce((s,c)=>s+debt(c)*c.rate/100/12,0);
+    h+=`<div class="frow" style="border:none;font-weight:700;color:var(--red)"><span>ИТОГО/мес</span><span>${fmt(totalMo)} ₴</span></div></div>`;
+  }
+
+  h+=`<div class="stitle">Сравнение карт</div><div style="overflow-x:auto"><table><thead><tr><th>Банк</th><th>Грейс</th><th>Ставка</th><th>Мин.%</th><th>Долг</th></tr></thead><tbody>`;
+  [...cards].sort((a,b)=>a.rate-b.rate).forEach(c=>{
+    h+=`<tr><td><span class="dot" style="background:${bc(c.bank)}"></span>${c.bank}</td><td>${c.graceDays}</td><td>${c.rate}%</td><td>${c.minPay}%</td><td style="color:${debt(c)>0?'var(--red)':'var(--green)'}">${fmt(debt(c))}</td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+
+  if(totalDebt>0){
+    const wd=[...cards].filter(c=>debt(c)>0).sort((a,b)=>b.rate-a.rate);
+    h+=`<div class="fbox" style="margin-top:10px"><div class="stitle" style="margin-top:0">Стратегия погашения (avalanche)</div><p style="font-size:11px;color:var(--tx3);margin-bottom:6px">Сначала — карту с наибольшей ставкой:</p>`;
+    wd.forEach((c,i)=>{
+      h+=`<div class="frow" style="color:${i===0?'#fbbf24':'var(--tx2)'}"><span>${i+1}. <span class="dot" style="background:${bc(c.bank)}"></span>${c.bank} (${c.rate}%)</span><span style="font-weight:600">${fmt(debt(c))} ₴</span></div>`;
+    });
+    h+=`</div>`;
+  }
+  return h;
+}
+
+// ── Card List ──────────────────────────────────────────────────────
+function renderCardForm(card){
+  const f=card||{id:0,bank:'',last4:'',limit:0,balance:0,graceDays:55,cycleStartDay:1,rate:36,minPay:5};
+  return `<div class="form-wrap"><h3>${card?'Редактировать':'Новая карта'}</h3>
+    <label class="lbl">Банк<input class="inp" id="f-bank" value="${f.bank}" placeholder="Приват, Моно..."></label>
+    <label class="lbl">Последние 4 цифры<input class="inp" id="f-l4" value="${f.last4}" maxlength="4" placeholder="1234"></label>
+    <div class="row2">
+      <label class="lbl">Лимит (₴)<input class="inp" id="f-lim" type="number" value="${f.limit}"></label>
+      <label class="lbl">Баланс (₴)<input class="inp" id="f-bal" type="number" value="${f.balance}"></label>
+    </div>
+    <p class="hint">Баланс = доступные средства. Долг = лимит − баланс.</p>
+    <div class="row2">
+      <label class="lbl">Грейс (дней)<input class="inp" id="f-grace" type="number" value="${f.graceDays}"></label>
+      <label class="lbl">Начало расч. периода<input class="inp" id="f-cycle" type="number" min="1" max="31" value="${f.cycleStartDay}"></label>
+    </div>
+    <div class="row2">
+      <label class="lbl">Ставка год. (%)<input class="inp" id="f-rate" type="number" step="0.01" value="${f.rate}"></label>
+      <label class="lbl">Мін. платёж (%)<input class="inp" id="f-min" type="number" step="0.01" value="${f.minPay}"></label>
+    </div>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn-save" onclick="saveCard(${f.id})">Сохранить</button>
+      <button class="btn-cancel" onclick="editingCard=null;render()">Отмена</button>
+    </div>
+  </div>`;
+}
+
+function renderCards(){
+  if(editingCard!==null){
+    const c=editingCard==='new'?null:cards.find(x=>x.id===editingCard);
+    return renderCardForm(c);
+  }
+  let h=`<button class="btn-add" onclick="editingCard='new';render()">+ Добавить карту</button>`;
+  if(cards.length===0) return h+`<div class="empty">Добавьте первую карту</div>`;
+  cards.forEach(c=>{
+    const d=debt(c),col=statusColor(c),left=daysLeft(c),pct=c.limit>0?(d/c.limit)*100:0,bk=bc(c.bank);
+    h+=`<div class="card-item" style="border-top:3px solid ${bk}">
+      <div class="card-head"><div><div class="card-bank">${c.bank}</div><div class="card-l4">•••• ${c.last4}</div></div>
+        <div style="display:flex;align-items:center;gap:7px">${left!==null&&d>0?`<span style="font-size:11px;color:${col}">${left} дн.</span>`:''}<div class="sdot" style="background:${col}"></div></div>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(pct,100)}%;background:${pct>80?'var(--red)':pct>50?'var(--yellow)':bk}"></div></div>
+      <div class="card-meta"><span>Долг: <b style="color:${d>0?'var(--red)':'var(--green)'}">${fmt(d)} ₴</b></span><span>Свободно: <b>${fmt(c.balance??c.limit)} ₴</b></span></div>
+      <div class="card-meta"><span>Лимит: ${fmt(c.limit)} ₴</span><span>Грейс: ${c.graceDays} · Ставка: ${c.rate}%</span></div>
+      <div id="bal-${c.id}">
+        <button class="btn-bal" style="border-color:${bk};color:${bk}" onclick="showBalEdit(${c.id})">↻ Обновить баланс</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm" onclick="editingCard=${c.id};render()">✎ Изменить</button>
+        <button class="btn-sm" style="color:var(--red)" onclick="deleteCard(${c.id})">🗑</button>
+      </div>
+    </div>`;
+  });
+  return h;
+}
+
+window.showBalEdit=function(id){
+  const el=$('bal-'+id);
+  el.innerHTML=`<div class="bal-row"><input class="inp" type="number" id="bv-${id}" placeholder="Новый баланс ₴" style="flex:1" onkeydown="if(event.key==='Enter')applyBal(${id})">
+    <button class="btn-sm" onclick="applyBal(${id})">✓</button><button class="btn-sm" onclick="render()">✕</button></div>`;
+  $('bv-'+id).focus();
+};
+
+window.applyBal=function(id){
+  const v=$('bv-'+id);if(!v||v.value==='')return;
+  cards=cards.map(c=>c.id===id?{...c,balance:Number(v.value)}:c);persist();
+};
+
+window.saveCard=function(id){
+  const f={
+    id:id||Date.now(),bank:$('f-bank').value,last4:$('f-l4').value,
+    limit:Number($('f-lim').value),balance:Number($('f-bal').value),
+    graceDays:Number($('f-grace').value),cycleStartDay:Number($('f-cycle').value),
+    rate:Number($('f-rate').value),minPay:Number($('f-min').value)
+  };
+  if(editingCard==='new') cards.push(f);
+  else cards=cards.map(c=>c.id===id?f:c);
+  editingCard=null;persist();
+};
+
+window.deleteCard=function(id){if(confirm('Удалить карту?')){cards=cards.filter(c=>c.id!==id);persist();}};
+
+// ── Simulator ──────────────────────────────────────────────────────
+function renderSim(){
+  if(cards.length===0) return `<div class="empty">Сначала добавьте карты</div>`;
+  const selId=window._simCard||cards[0].id;
+  const amt=window._simAmt||5000;
+  const card=cards.find(c=>c.id===selId)||cards[0];
+
+  let h=`<div class="stitle">⚡ Симулятор покупки</div>
+    <label class="lbl">Карта<select class="inp" onchange="window._simCard=Number(this.value);render()">
+      ${cards.map(c=>`<option value="${c.id}" ${c.id===card.id?'selected':''}>${c.bank} •••• ${c.last4} (своб. ${fmt(c.balance??c.limit)} ₴)</option>`).join('')}
+    </select></label>
+    <label class="lbl">Сумма покупки (₴)<input class="inp" type="number" value="${amt}" onchange="window._simAmt=Number(this.value);render()"></label>`;
+
+  const left=daysLeft(card),fits=left!==null&&left>0;
+  const mo=amt*card.rate/100/12,da=amt*card.rate/100/365;
+  const nd=debt(card)+amt,mp=nd*card.minPay/100;
+  const over=amt>(card.balance??0);
+
+  h+=`<div class="sim-results">`;
+  if(over) h+=`<div class="warn-box">⚠️ Превышает свободный остаток (${fmt(card.balance??0)} ₴)</div>`;
+  h+=`<div class="sim-row"><span>Долг после покупки</span><span style="font-weight:700">${fmt(nd)} ₴</span></div>
+    <div class="sim-row"><span>Минимальный платёж</span><span>${fmt(mp)} ₴</span></div>
+    <div class="sim-row"><span>Попадает в грейс?</span><span style="color:${fits?'var(--green)':'var(--red)'};font-weight:700">${fits?`✓ Да (${left} дн.)`:'✗ Нет'}</span></div>
+    <div class="sim-row"><span>% при просрочке</span><span style="color:var(--red)">${fmtD(da)} ₴/день · ${fmt(mo)} ₴/мес</span></div>`;
+
+  const alts=cards.filter(c=>c.id!==card.id&&(c.balance??0)>=amt).sort((a,b)=>score(b)-score(a));
+  if(alts.length>0&&score(alts[0])>score(card)){
+    const a=alts[0];
+    h+=`<div class="alt-rec">💡 Лучше: <b>${a.bank} •••• ${a.last4}</b> — грейс ${daysLeft(a)} дн., ставка ${a.rate}%, свободно ${fmt(a.balance??0)} ₴</div>`;
+  }
+
+  h+=`<div style="margin-top:14px"><div style="font-size:12px;font-weight:700;color:#f1f5f9;margin-bottom:6px">Рейтинг карт для покупки:</div>`;
+  [...cards].filter(c=>(c.balance??0)>=amt).sort((a,b)=>score(b)-score(a)).forEach((c,i)=>{
+    h+=`<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;color:${i===0?'var(--green)':'var(--tx2)'}""><span>${i+1}. <span class="dot" style="background:${bc(c.bank)}"></span>${c.bank}</span><span>${daysLeft(c)} дн. · ${c.rate}%</span></div>`;
+  });
+  const noLim=cards.filter(c=>(c.balance??0)<amt);
+  if(noLim.length) h+=`<div style="font-size:10px;color:var(--tx3);margin-top:3px">Нет лимита: ${noLim.map(c=>c.bank).join(', ')}</div>`;
+  h+=`</div></div>`;
+  return h;
+}
+
+// ── Settings ───────────────────────────────────────────────────────
+function renderSettings(){
+  const cfg=getSupaConfig()||{};
+  const connected=!!supaClient;
+  return `<div class="stitle">☁️ Синхронизация Supabase</div>
+    <div class="settings-row">
+      <h4>Статус: <span style="color:${connected?'var(--green)':'var(--tx3)'}">${connected?'Подключено':'Не подключено'}</span></h4>
+      <p>Введите URL и anon key из настроек вашего Supabase-проекта. Данные будут синхронизироваться между устройствами.</p>
+      <label class="lbl">Supabase URL<input class="inp" id="s-url" value="${cfg.url||''}" placeholder="https://xxx.supabase.co"></label>
+      <label class="lbl">Anon Key<input class="inp" id="s-key" value="${cfg.key||''}" placeholder="eyJhbGciOi..."></label>
+      <div class="btn-row">
+        <button class="btn-sync" onclick="connectSupa()">Подключить</button>
+        <button class="btn-sync" onclick="forcePull()" style="background:#1e3a5f">⬇ Загрузить из облака</button>
+      </div>
+      <div class="status-msg" id="supa-status"></div>
+    </div>
+    <div class="stitle">📱 Данные</div>
+    <div class="settings-row">
+      <h4>Экспорт / Импорт</h4>
+      <p>Скопируйте данные для ручного переноса между устройствами.</p>
+      <div class="btn-row">
+        <button class="btn-sync" onclick="exportData()">📋 Копировать данные</button>
+        <button class="btn-sync" style="background:#1e3a5f" onclick="importData()">📥 Вставить данные</button>
+      </div>
+      <div class="status-msg" id="export-status"></div>
+    </div>
+    <div class="settings-row">
+      <h4 style="color:var(--red)">Сброс</h4>
+      <div class="btn-row">
+        <button class="btn-reset" onclick="resetAll()">Сбросить все данные</button>
+      </div>
+    </div>`;
+}
+
+window.connectSupa=async function(){
+  const url=$('s-url').value.trim(),key=$('s-key').value.trim();
+  if(!url||!key){$('supa-status').textContent='Заполните оба поля';return;}
+  saveSupaConfig(url,key);
+  const ok=await initSupa();
+  if(ok){await fullSync();$('supa-status').textContent='✓ Подключено и синхронизировано!';$('supa-status').style.color='var(--green)';render();}
+  else{$('supa-status').textContent='✗ Ошибка подключения';$('supa-status').style.color='var(--red)';}
+};
+
+window.forcePull=async function(){
+  if(!supaClient){$('supa-status').textContent='Сначала подключитесь';return;}
+  const remote=await syncFromCloud();
+  if(remote){cards=remote;saveLocal();render();$('supa-status').textContent='✓ Данные загружены из облака';$('supa-status').style.color='var(--green)';}
+  else{$('supa-status').textContent='Нет данных в облаке или они старше';$('supa-status').style.color='var(--yellow)';}
+};
+
+window.exportData=function(){
+  navigator.clipboard.writeText(JSON.stringify(cards)).then(()=>{$('export-status').textContent='✓ Скопировано в буфер обмена';$('export-status').style.color='var(--green)';}).catch(()=>{
+    prompt('Скопируйте вручную:',JSON.stringify(cards));
+  });
+};
+
+window.importData=function(){
+  const txt=prompt('Вставьте данные:');
+  if(!txt)return;
+  try{const d=JSON.parse(txt);if(Array.isArray(d)){cards=d;persist();$('export-status').textContent='✓ Импортировано!';$('export-status').style.color='var(--green)';}
+  }catch{$('export-status').textContent='✗ Ошибка формата';$('export-status').style.color='var(--red)';}
+};
+
+window.resetAll=function(){if(confirm('Сбросить ВСЕ данные? Это нельзя отменить.')){cards=DEFAULT_CARDS;persist();}};
+
+// ── Render ─────────────────────────────────────────────────────────
+function render(){
+  let h='';
+  switch(currentTab){
+    case'dash':h=renderDash();break;
+    case'cards':h=renderCards();break;
+    case'sim':h=renderSim();break;
+    case'set':h=renderSettings();break;
+  }
+  $('content').innerHTML=h;
+  renderNav();
+}
+
+// ── Init ───────────────────────────────────────────────────────────
+cards=loadLocal();
+render();
+initSupa().then(ok=>{if(ok)fullSync().then(render);});
+</script>
+</body>
+</html>
